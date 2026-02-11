@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine Quest</title>
+  <style>
+    :root{
+      --bg1:#ffd1dc;
+      --bg2:#ffe7f0;
+      --bg3:#ff7aa2;
+      --card:#ffffffcc;
+      --text:#111827;
+      --muted:#6b7280;
+      --shadow: 0 22px 70px rgba(0,0,0,.14);
+      --radius: 26px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      --accent: rgba(255, 64, 105, .96);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      overflow:hidden;
+      background:
+        radial-gradient(900px 700px at 18% 12%, var(--bg2), transparent 55%),
+        radial-gradient(900px 700px at 82% 18%, #fff0f6, transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg3));
+    }
+
+    /* Decorative sparkle dots */
+    .sparkles{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.55;
+      z-index:0;
+    }
+    .spark{
+      position:absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.8);
+      box-shadow: 0 0 22px rgba(255,255,255,.65);
+      animation: twinkle 2.6s ease-in-out infinite;
+    }
+    @keyframes twinkle{
+      0%,100%{ transform: scale(.7); opacity:.35; }
+      50%{ transform: scale(1.2); opacity:.9; }
+    }
+
+    /* Floating hearts background */
+    .bg-hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.7;
+      z-index:0;
+    }
+    .heart{
+      position:absolute;
+      font-size: 18px;
+      animation: floatUp linear infinite;
+      opacity: .75;
+      user-select:none;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.08));
+    }
+    @keyframes floatUp{
+      from{ transform: translateY(30vh) translateX(0) rotate(0deg); opacity:0; }
+      10%{ opacity:.8; }
+      to{ transform: translateY(-120vh) translateX(46px) rotate(16deg); opacity:0; }
+    }
+
+    /* Balloons */
+    .balloons{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+      opacity:.95;
+    }
+    .balloon{
+      position:absolute;
+      width: 62px;
+      height: 80px;
+      border-radius: 999px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.10);
+      animation: drift 10s ease-in-out infinite;
+    }
+    .balloon::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      top: 78px;
+      width:2px;
+      height: 140px;
+      background: rgba(255,255,255,.7);
+      transform: translateX(-50%);
+      border-radius: 2px;
+      opacity:.85;
+    }
+    .balloon::before{
+      content:"";
+      position:absolute;
+      left:50%;
+      bottom: 8px;
+      width: 10px;
+      height: 10px;
+      background: rgba(255,255,255,.75);
+      transform: translateX(-50%) rotate(45deg);
+      border-radius: 2px;
+      opacity:.75;
+    }
+    @keyframes drift{
+      0%,100%{ transform: translateY(0) translateX(0) rotate(-1deg); }
+      50%{ transform: translateY(-16px) translateX(12px) rotate(1deg); }
+    }
+
+    /* Main layout */
+    .wrap{
+      min-height:100%;
+      display:grid;
+      place-items:center;
+      padding: 22px;
+      position:relative;
+      z-index:2;
+    }
+
+    .card{
+      width:min(820px, 94vw);
+      background:var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.5);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding: clamp(18px, 4vw, 40px);
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    /* Soft corner glow */
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-120px;
+      background:
+        radial-gradient(420px 420px at 20% 20%, rgba(255,64,105,.20), transparent 60%),
+        radial-gradient(420px 420px at 80% 25%, rgba(255,255,255,.35), transparent 60%),
+        radial-gradient(520px 520px at 70% 90%, rgba(255,122,162,.18), transparent 60%);
+      pointer-events:none;
+    }
+
+    .badge{
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.65);
+      border: 1px solid rgba(0,0,0,.06);
+      box-shadow: 0 14px 34px rgba(0,0,0,.08);
+      font-weight: 900;
+      letter-spacing:.02em;
+      position:relative;
+      z-index:2;
+    }
+    .badge .dot{
+      width:10px;height:10px;border-radius:50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(255,64,105,.18);
+    }
+
+    .emoji{
+      font-size: clamp(62px, 7.6vw, 100px);
+      line-height: 1;
+      user-select:none;
+      margin: 10px 0 8px 0;
+      position:relative;
+      z-index:2;
+    }
+
+    h1{
+      margin: 6px 0 10px 0;
+      font-size: clamp(30px, 4vw, 50px);
+      letter-spacing:-.02em;
+      position:relative;
+      z-index:2;
+    }
+
+    p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.6;
+      font-size: clamp(15px, 2.2vw, 18px);
+      position:relative;
+      z-index:2;
+    }
+
+    .grid{
+      margin-top: 18px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      position:relative;
+      z-index:2;
+    }
+    .tile{
+      background: rgba(255,255,255,.55);
+      border: 1px solid rgba(0,0,0,.06);
+      border-radius: 18px;
+      padding: 14px 14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.08);
+      text-align:left;
+    }
+    .tile h3{
+      margin:0 0 6px 0;
+      font-size: 15px;
+      letter-spacing:.01em;
+    }
+    .tile p{
+      margin:0;
+      font-size: 14px;
+      color: rgba(55,65,81,.78);
+    }
+
+    .btnRow{
+      display:flex;
+      justify-content:center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      min-height: 60px;
+      position:relative;
+      z-index:3;
+    }
+
+    button{
+      appearance:none;
+      border:0;
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-weight: 900;
+      font-family: var(--font);
+      cursor:pointer;
+      box-shadow: 0 12px 30px rgba(0,0,0,.12);
+      transition: transform 180ms ease, opacity 300ms ease, filter 240ms ease;
+      user-select:none;
+      will-change: transform;
+      letter-spacing:.02em;
+    }
+    button:hover{ transform: translateY(-1px); }
+    button:active{ transform: scale(.98); }
+
+    .yes{
+      background: var(--accent);
+      color:#fff;
+    }
+    .no{
+      background: rgba(255,255,255,.78);
+      color: var(--text);
+      border: 1px solid rgba(0,0,0,.06);
+    }
+
+    /* NO button dodges the pointer. It still exists, but you can't click it. */
+    .no-dodger{
+      position: fixed;
+      left: 55%;
+      top: 62%;
+      transform: translate(-50%,-50%);
+      z-index: 6;
+      transition: left 160ms ease, top 160ms ease, transform 160ms ease;
+    }
+
+    .bubble{
+      display:inline-block;
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.62);
+      border: 1px solid rgba(0,0,0,.06);
+      box-shadow: 0 12px 30px rgba(0,0,0,.08);
+      color: rgba(17,24,39,.9);
+      font-weight: 900;
+      font-size: clamp(13px, 2vw, 15px);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 260ms ease, transform 260ms ease;
+      position:relative;
+      z-index:3;
+    }
+    .bubble.show{
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .result{
+      margin-top: 16px;
+      display:none;
+      text-align:left;
+      background: rgba(255,255,255,.55);
+      border: 1px solid rgba(0,0,0,.06);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.08);
+      position:relative;
+      z-index:2;
+    }
+    .result.show{ display:block; animation: pop 420ms ease both; }
+    @keyframes pop{
+      from{ transform: translateY(10px); opacity:0; }
+      to{ transform: translateY(0); opacity:1; }
+    }
+    .result ul{ margin: 10px 0 0 18px; }
+    .result li{ margin: 6px 0; }
+    .result .end{ margin-top: 10px; font-weight: 900; }
+
+    canvas#confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:0;
+      transition: opacity 250ms ease;
+      z-index: 10;
+    }
+    canvas#confetti.on{ opacity:1; }
+
+    .footerHint{
+      margin-top: 12px;
+      font-size: 12px;
+      color: rgba(55,65,81,.72);
+      position:relative;
+      z-index:2;
+    }
+
+    @media (max-width:720px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+    @media (max-width:420px){
+      button{ width: 100%; max-width: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+  <div class="bg-hearts" id="bgHearts" aria-hidden="true"></div>
+  <div class="balloons" aria-hidden="true">
+    <div class="balloon" style="left:7%; top:70%; background: radial-gradient(circle at 35% 25%, #fff, #ff4d6d 55%, #e11d48); animation-duration: 9s;"></div>
+    <div class="balloon" style="left:88%; top:64%; background: radial-gradient(circle at 35% 25%, #fff, #ff85a1 55%, #fb7185); animation-duration: 11s;"></div>
+    <div class="balloon" style="left:20%; top:20%; background: radial-gradient(circle at 35% 25%, #fff, #ffd166 55%, #f59e0b); animation-duration: 10s;"></div>
+    <div class="balloon" style="left:79%; top:16%; background: radial-gradient(circle at 35% 25%, #fff, #a78bfa 55%, #7c3aed); animation-duration: 12s;"></div>
+    <div class="balloon" style="left:48%; top:10%; background: radial-gradient(circle at 35% 25%, #fff, #60a5fa 55%, #2563eb); animation-duration: 13s;"></div>
+  </div>
+
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="badge"><span class="dot"></span> Valentine Quest Mode</div>
+
+      <div class="emoji" id="mainEmoji">💘</div>
+      <h1 id="title">Will you be my Valentine?</h1>
+      <p id="subtitle">You have two options. The NO button is technically real, emotionally fake.</p>
+
+      <div class="bubble" id="tease"></div>
+
+      <div class="grid" id="infoGrid">
+        <div class="tile">
+          <h3>Mission objective</h3>
+          <p>Click YES to unlock premium romance features and legally binding snacks.</p>
+        </div>
+        <div class="tile">
+          <h3>Difficulty level</h3>
+          <p>NO is on impossible mode. If you chase it, it runs faster. Science.</p>
+        </div>
+      </div>
+
+      <div class="btnRow" id="btnRow">
+        <button class="yes" id="yesBtn">YES, I WILL 💖</button>
+        <button class="no no-dodger" id="noBtn" aria-label="No button">NO 🙄</button>
+      </div>
+
+      <div class="result" id="result">
+        <p><strong>By clicking YES you agree to:</strong></p>
+        <ul>
+          <li>Unlimited cuddles on demand</li>
+          <li>Lifetime supply of bad puns (no refunds)</li>
+          <li>Mutual pizza stealing rights</li>
+          <li>Random surprise compliments (sometimes dramatic)</li>
+        </ul>
+        <p class="end">Effective immediately! 🚀</p>
+      </div>
+
+      <div class="footerHint">Pro tip: Try hovering the NO button. It gets nervous.</div>
+    </div>
+  </div>
+
+  <script>
+    // Sparkles
+    const sparkWrap = document.getElementById("sparkles");
+    for (let i = 0; i < 28; i++){
+      const s = document.createElement("div");
+      s.className = "spark";
+      s.style.left = Math.random() * 100 + "%";
+      s.style.top = Math.random() * 100 + "%";
+      s.style.animationDuration = (1.8 + Math.random() * 2.4) + "s";
+      s.style.opacity = (0.25 + Math.random() * 0.5);
+      sparkWrap.appendChild(s);
+    }
+
+    // Floating background hearts
+    const heartsWrap = document.getElementById("bgHearts");
+    const heartChars = ["💗","💖","💘","💞","💕","💓","❤️"];
+    for (let i = 0; i < 26; i++){
+      const h = document.createElement("div");
+      h.className = "heart";
+      h.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+      h.style.left = Math.random() * 100 + "%";
+      h.style.bottom = (-10 - Math.random() * 40) + "vh";
+      h.style.fontSize = (14 + Math.random() * 22) + "px";
+      h.style.animationDuration = (6 + Math.random() * 8) + "s";
+      h.style.animationDelay = (Math.random() * 6) + "s";
+      heartsWrap.appendChild(h);
+    }
+
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const tease = document.getElementById("tease");
+    const result = document.getElementById("result");
+    const title = document.getElementById("title");
+    const subtitle = document.getElementById("subtitle");
+    const emoji = document.getElementById("mainEmoji");
+    const infoGrid = document.getElementById("infoGrid");
+    const btnRow = document.getElementById("btnRow");
+
+    const teaseLines = [
+      "Nice try. NO is on vacation 😌",
+      "You are still chasing it? Respect 😭",
+      "Okay seriously… just press YES 🤨",
+      "No more games. YES is your destiny 😈"
+    ];
+    let teaseIndex = 0;
+    let lastPos = null;
+
+    function showTease(text){
+      tease.textContent = text;
+      tease.classList.add("show");
+      clearTimeout(showTease._t);
+      showTease._t = setTimeout(() => tease.classList.remove("show"), 1600);
+    }
+
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    function newNoPosition(){
+      const pad = 18;
+      const rect = noBtn.getBoundingClientRect();
+      const w = rect.width || 160;
+      const h = rect.height || 52;
+
+      const maxX = window.innerWidth - w - pad;
+      const maxY = window.innerHeight - h - pad;
+
+      // Pick a position far from the last position (so it feels like different side)
+      let tries = 0;
+      while (tries < 10){
+        const x = rand(pad, maxX);
+        const y = rand(pad, maxY);
+        if (!lastPos) return {x,y};
+        const dx = x - lastPos.x;
+        const dy = y - lastPos.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist > 240) return {x,y};
+        tries++;
+      }
+      return {x: rand(pad, maxX), y: rand(pad, maxY)};
+    }
+
+    function rand(min, max){ return Math.random() * (max - min) + min; }
+
+    function moveNo(){
+      const p = newNoPosition();
+      lastPos = p;
+      noBtn.style.left = `${p.x}px`;
+      noBtn.style.top = `${p.y}px`;
+      noBtn.style.transform = "translate(0,0) scale(1)";
+    }
+
+    // Make NO "not clickable" by dodging pointer before click happens.
+    // Use mousemove + pointerenter + touchstart to relocate.
+    noBtn.addEventListener("pointerenter", () => {
+      moveNo();
+      showTease(teaseLines[Math.min(teaseIndex, teaseLines.length-1)]);
+      teaseIndex++;
+    });
+
+    // Touch devices: move away on touchstart before click
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      moveNo();
+      showTease(teaseLines[Math.min(teaseIndex, teaseLines.length-1)]);
+      teaseIndex++;
+    }, {passive:false});
+
+    // Keep it moving slightly when the pointer is near it (more fun)
+    document.addEventListener("mousemove", (e) => {
+      const r = noBtn.getBoundingClientRect();
+      const cx = r.left + r.width/2;
+      const cy = r.top + r.height/2;
+      const d = Math.hypot(e.clientX - cx, e.clientY - cy);
+      if (d < 120) moveNo();
+    });
+
+    // YES logic
+    yesBtn.addEventListener("click", () => {
+      result.classList.add("show");
+      emoji.textContent = "💝";
+      title.textContent = "Accepted. Contract activated.";
+      subtitle.textContent = "You just unlocked the cutest chaos package.";
+      infoGrid.style.display = "none";
+
+      // Hide buttons after 1 second
+      setTimeout(() => {
+        btnRow.style.opacity = "0";
+        btnRow.style.pointerEvents = "none";
+        btnRow.style.filter = "blur(2px)";
+      }, 1000);
+
+      startConfetti(5000);
+    });
+
+    // Confetti
+    const confettiCanvas = document.getElementById("confetti");
+    const ctx = confettiCanvas.getContext("2d");
+
+    function resizeCanvas(){
+      confettiCanvas.width = window.innerWidth * devicePixelRatio;
+      confettiCanvas.height = window.innerHeight * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    let pieces = [];
+    let raf = null;
+    let on = false;
+
+    function makeConfetti(count=240){
+      const arr = [];
+      for (let i = 0; i < count; i++){
+        arr.push({
+          x: rand(0, window.innerWidth),
+          y: rand(-window.innerHeight, 0),
+          w: rand(6, 12),
+          h: rand(8, 16),
+          r: rand(0, Math.PI*2),
+          vr: rand(-0.12, 0.12),
+          vx: rand(-1.8, 1.8),
+          vy: rand(2.4, 5.8),
+          g: rand(0.02, 0.06),
+          a: rand(0.75, 1)
+        });
+      }
+      return arr;
+    }
+
+    function draw(){
+      ctx.clearRect(0,0,window.innerWidth, window.innerHeight);
+      for (const p of pieces){
+        p.vy += p.g;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.r += p.vr;
+
+        if (p.x < -20) p.x = window.innerWidth + 20;
+        if (p.x > window.innerWidth + 20) p.x = -20;
+
+        if (p.y > window.innerHeight + 30){
+          p.y = rand(-120, -20);
+          p.x = rand(0, window.innerWidth);
+          p.vy = rand(2.4, 5.8);
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.a;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.r);
+
+        const hue = (p.x / window.innerWidth) * 360;
+        ctx.fillStyle = `hsl(${hue}, 90%, 60%)`;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+
+        ctx.restore();
+      }
+      raf = requestAnimationFrame(draw);
+    }
+
+    function startConfetti(durationMs=5000){
+      if (on) return;
+      on = true;
+      resizeCanvas();
+      pieces = makeConfetti(260);
+      confettiCanvas.classList.add("on");
+      draw();
+      setTimeout(stopConfetti, durationMs);
+    }
+
+    function stopConfetti(){
+      on = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+      pieces = [];
+      ctx.clearRect(0,0,window.innerWidth, window.innerHeight);
+      confettiCanvas.classList.remove("on");
+    }
+
+    // Start NO button in a decent place
+    moveNo();
+  </script>
+</body>
+</html>
